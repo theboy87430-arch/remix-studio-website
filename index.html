@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REMIX STUDIO — AI Image & Video Remix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#09090B;color:#FAFAFA;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button{cursor:pointer}
+:root{--bg:#09090B;--card:#121216;--panel:#18181B;--line:#27272A;--line2:#3F3F46;--muted:#A1A1AA;--dim:#52525B;--lime:#CCFF00}
+.top{position:sticky;top:0;z-index:50;background:rgba(9,9,11,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{max-width:1440px;margin:auto;display:flex;align-items:center;gap:18px;padding:13px 22px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}.mark{width:34px;height:34px;border-radius:10px;background:var(--lime);color:#09090B;display:grid;place-items:center;font-weight:900}
+.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em}
+.tabs{display:flex;background:#121216;border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--lime);color:#09090B}
+.search{flex:1;display:flex;align-items:center;gap:9px;background:#121216;border:1px solid var(--line);border-radius:999px;padding:10px 15px;min-width:150px}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;min-width:0}.search input::placeholder{color:var(--dim)}
+.btn{border:1px solid var(--line);background:#27272A;color:#fff;border-radius:999px;padding:10px 16px;font-weight:800;font-size:13px;white-space:nowrap}.btn:hover{background:#3F3F46}
+.btn.lime{background:var(--lime);color:#09090B;border-color:var(--lime)}.btn.lime:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent}.credit{font-family:'JetBrains Mono',monospace;color:var(--lime);border:1px solid #3a4a00;background:#151a05;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;white-space:nowrap}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#CCFF00,#00c2ff);color:#09090B;display:grid;place-items:center;font-weight:900;border:2px solid var(--line2)}
+.wrap{max-width:1440px;margin:auto;padding:24px 22px 90px}
+.demo{display:inline-flex;gap:8px;align-items:center;color:#d9ff70;background:#151a05;border:1px solid #3a4a00;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:16px}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:radial-gradient(700px 380px at 82% 20%,rgba(204,255,0,.24),transparent 60%),radial-gradient(600px 360px at 15% 90%,rgba(124,58,237,.35),transparent 60%),#121216;display:grid;grid-template-columns:1.05fr .95fr;min-height:390px}
+.heroTxt{padding:44px}.kicker{color:var(--lime);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;font-weight:700}
+h1{font-size:clamp(36px,5vw,64px);line-height:.98;margin:16px 0}h1 em{color:var(--lime);font-style:normal}
+.hero p{color:var(--muted);font-size:17px;line-height:1.6;max-width:560px}.heroBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.heroBtns .btn{padding:14px 20px;font-size:14px}
+.stats{display:flex;gap:26px;margin-top:32px;color:var(--muted);font-size:13px}.stats b{display:block;color:#fff;font-family:'JetBrains Mono',monospace;font-size:18px}
+.ba{position:relative;min-height:390px;overflow:hidden}.ba .layer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px}
+.ba .before{background:linear-gradient(150deg,#27272A,#121216 65%)}.ba .after{background:linear-gradient(150deg,#ff2e88,#7C3AED 45%,#00c2ff);clip-path:inset(0 0 0 var(--split,52%))}
+.ba .face{font-size:92px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}.ba .cap{font-weight:800;letter-spacing:.14em;font-size:12px;background:rgba(0,0,0,.45);padding:8px 12px;border-radius:999px}
+.ba input{position:absolute;left:6%;right:6%;bottom:24px;width:88%;accent-color:var(--lime);z-index:3}
+.filters{position:sticky;top:65px;z-index:40;background:rgba(9,9,11,.9);backdrop-filter:blur(14px);display:flex;gap:10px;align-items:center;padding:16px 0;overflow:auto;scrollbar-width:none}
+.chip{border:1px solid var(--line);background:#121216;color:var(--muted);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;white-space:nowrap}.chip.on{background:#fff;color:#09090B;border-color:#fff}
+.filters select{margin-left:auto;background:#121216;color:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 13px;font-weight:700}
+.grid{columns:4 260px;column-gap:16px}.card{break-inside:avoid;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.thumb{position:relative;overflow:hidden;display:grid;place-items:center;text-align:center}
+.thumb .art{font-size:74px;transition:transform .3s ease;filter:drop-shadow(0 16px 24px rgba(0,0,0,.4))}
+.card:hover .art{transform:scale(1.06)}.thumb .label{position:absolute;left:14px;top:14px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);padding:6px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.play{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);display:grid;place-items:center;font-size:20px;border:1px solid rgba(255,255,255,.35)}
+.meta{padding:14px}.meta h3{margin:0 0 8px;font-size:15px}.row{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.mini{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#09090B;font-weight:900;font-size:11px}
+.counts{display:flex;gap:13px;margin-top:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px}
+.remix{position:absolute;right:12px;bottom:76px;border:0;background:rgba(255,255,255,.92);color:#09090B;font-weight:900;border-radius:999px;padding:10px 15px;opacity:0;transform:translateY(6px);transition:.25s}
+.card:hover .remix,.remix:focus{opacity:1;transform:none}.remix:hover{background:var(--lime)}
+.empty{display:none;text-align:center;color:var(--muted);padding:60px 20px;border:1px dashed var(--line2);border-radius:20px}
+.bottomNav{display:none}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}
+.studio{width:min(1180px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:26px;display:grid;grid-template-columns:1fr 1fr}
+.studioHead{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}.studioHead h2{margin:0;font-size:20px}.x{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#27272A;color:#fff;font-size:18px}
+.pane{padding:22px}.pane+.pane{border-left:1px solid var(--line)}
+.seg{display:flex;background:#09090B;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px;border-radius:999px;font-weight:800}.seg button.on{background:#fff;color:#09090B}
+.preview{min-height:430px;border-radius:20px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border:1px solid var(--line)}
+.preview .art{font-size:110px}.preview .cap{position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.55);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.inherit{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.inherit span{color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:999px;font-size:12px}
+.slot{border:1.5px dashed var(--line2);border-radius:16px;padding:14px;margin-bottom:12px;background:#121216}.slotTop{display:flex;align-items:center;gap:10px}.slot b{font-size:14px}.slot p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.slot label{margin-left:auto;background:#27272A;border:1px solid var(--line2);padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}.slot input{display:none}
+.slotImg{display:none;margin-top:12px;position:relative}.slotImg img{width:100%;height:130px;object-fit:cover;border-radius:12px}.slotImg button{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff}
+textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1px solid var(--line);border-radius:16px;color:#fff;padding:14px;outline:0}textarea:focus{border-color:var(--lime)}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toggle{border:1px solid var(--line);background:#121216;color:var(--muted);border-radius:999px;padding:8px 11px;font-size:12px;font-weight:700}.toggle.on{color:#09090B;background:var(--lime);border-color:var(--lime)}
+.opts{display:none;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.opts.show{display:grid}.opts label{color:var(--muted);font-size:12px;font-weight:700}.opts select{width:100%;margin-top:7px;background:#121216;color:#fff;border:1px solid var(--line);border-radius:12px;padding:11px}
+.actionBar{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.cost{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:13px}.cost b{color:var(--lime)}
+.generate{flex:1;background:var(--lime);color:#09090B;border:0;border-radius:999px;padding:15px;font-weight:900;font-size:15px}.generate:disabled{opacity:.55;cursor:wait}
+.progress{display:none;margin-top:16px}.bar{height:9px;background:#27272A;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .5s}.progress p{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px}
+.outBtns{display:none;gap:10px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:100;background:#fff;color:#09090B;font-weight:800;padding:13px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.auth{width:min(420px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:24px;padding:28px}.auth h2{margin:0 0 8px}.auth p{color:var(--muted);line-height:1.6}.auth input{width:100%;background:#121216;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin:8px 0}.auth .generate{width:100%;margin-top:10px}
+@media(max-width:980px){.tabs{display:none}.hero{grid-template-columns:1fr}.ba{min-height:320px}.studio{grid-template-columns:1fr}.pane+.pane{border-left:0;border-top:1px solid var(--line)}.preview{min-height:320px}}
+@media(max-width:640px){.nav{padding:11px 14px;gap:10px}.logo small{display:none}.search{display:none}.credit{display:none}.wrap{padding:16px 14px 104px}.heroTxt{padding:28px 22px}.filters{top:61px}.remix{opacity:1;transform:none}
+.bottomNav{display:flex;position:fixed;left:14px;right:14px;bottom:14px;z-index:60;background:rgba(24,24,27,.92);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:999px;padding:7px;justify-content:space-around}
+.bottomNav button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12px;padding:9px 12px;border-radius:999px}.bottomNav button.on{background:var(--lime);color:#09090B}}
+</style></head><body>
+<header class="top"><nav class="nav">
+<a class="logo" href="#"><span class="mark">R</span><span>REMIX STUDIO<small>AI IMAGE • VIDEO</small></span></a>
+<div class="tabs" id="modeTabs"><button class="on" data-mode="all">Explore All</button><button data-mode="image">Image Remix</button><button data-mode="video">Video Remix</button></div>
+<label class="search">⌕ <input id="search" placeholder='Search "80s Retro", "Cyberpunk", "Cinema"…'></label>
+<button class="btn" onclick="openUpload()">＋ Upload</button><button class="btn ghost" id="loginBtn" onclick="openAuth('Log In')">Log In</button>
+<button class="btn lime" id="signupBtn" onclick="openAuth('Sign Up Free')">Sign Up Free</button>
+<span class="credit" id="creditBadge" title="Credit wallet">⚡ — Credits</span>
+<button class="avatar" onclick="toast('Profile, My Creations, Credit Ledger — Phase 6-এ আসবে')" aria-label="Profile">G</button>
+</nav></header>
+
+<main class="wrap">
+<div class="demo">● PHASE 3 — Supabase connect হলে real login, upload ও feed; AI generation পরের phase-এ</div>
+<section class="hero">
+<div class="heroTxt"><div class="kicker">🔥 FEATURED TREND</div>
+<h1>80s Vintage<br>Retro Wave<br><em>Remix Yourself</em></h1>
+<p>Turn yourself into a 1980s movie star. Upload your photo, keep the outfit, hairstyle, lighting and studio background — or change only what you want.</p>
+<div class="heroBtns"><button class="btn lime" onclick="openStudio(0)">✨ Remix This Trend</button><button class="btn" onclick="document.getElementById('feed').scrollIntoView()">Explore Templates ↓</button></div>
+<div class="stats"><span><b>12.4K</b>Views</span><span><b>840</b>Remixes</span><span><b>10 ⚡</b>Image cost</span></div></div>
+<div class="ba" id="ba"><div class="layer before"><div><div class="face">🧑</div><span class="cap">BEFORE</span></div></div>
+<div class="layer after"><div><div class="face">🕶️</div><span class="cap">AFTER • 1985</span></div></div>
+<input type="range" min="5" max="95" value="52" aria-label="Before after slider" oninput="document.getElementById('ba').style.setProperty('--split',this.value+'%')"></div>
+</section>
+
+<div class="filters" id="feed"></div>
+<section class="grid" id="grid"></section>
+<div class="empty" id="empty">কোনো template পাওয়া যায়নি। Search বা category বদলে দেখো।</div>
+</main>
+
+<nav class="bottomNav"><button class="on" onclick="setMode('all',this)">Explore</button><button onclick="setMode('video',this)">Videos</button><button onclick="toast('Upload — Phase 3-তে real হবে')">＋ Upload</button><button onclick="toast('Profile — Phase 6-এ আসবে')">Profile</button></nav>
+
+<div class="modal" id="studioModal" role="dialog" aria-modal="true"><div class="studio">
+<div class="studioHead"><span class="mark">✨</span><div><h2 id="studioTitle">Remix Studio</h2><div style="color:var(--muted);font-size:12px" id="studioSub"></div></div><button class="x" onclick="closeModal('studioModal')">×</button></div>
+<div class="pane"><div class="seg"><button class="on" id="tabRef" onclick="showTab('ref')">Reference Template</button><button id="tabOut" onclick="showTab('out')">Live Output Preview</button></div>
+<div class="preview" id="preview"><div class="art" id="previewArt">🕶️</div><span class="cap" id="previewCap"></span></div>
+<div class="inherit"><span>✓ Outfit inherited</span><span>✓ Hairstyle inherited</span><span>✓ Lighting inherited</span><span>✓ Composition inherited</span></div>
+<div class="outBtns" id="outBtns"><button class="btn lime" onclick="toast('Real Download HD — AI phase-এ চালু হবে')">Download HD</button><button class="btn" onclick="toast('Share to Feed — পরের phase-এ')">Share to Feed</button><button class="btn" onclick="resetGenerate()">Remix Again</button></div></div>
+<div class="pane">
+<div id="slots"></div>
+<label style="font-weight:800;font-size:14px">Prompt & Fine-Tuning <span style="color:var(--muted);font-weight:500">(optional)</span></label>
+<textarea id="prompt" placeholder="e.g. Put my face into the 80s jacket, keep my beard, change jacket color to red, do not add sunglasses"></textarea>
+<div class="toggles" id="toggles"></div>
+<div class="opts" id="videoOpts"><label>Aspect Ratio<select id="ratio"><option>9:16 Vertical</option><option>16:9 Landscape</option><option>1:1 Square</option></select></label>
+<label>Duration<select id="duration" onchange="updateCost()"><option value="30">5 seconds</option><option value="50">10 seconds</option></select></label></div>
+<div class="actionBar"><div class="cost">Cost: <b id="cost">10 Credits</b><br>Balance: 150 ⚡ demo</div><button class="generate" id="generate" onclick="generate()">🚀 Generate Remix</button></div>
+<div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText">Queued…</p></div>
+<p style="color:var(--dim);font-size:12px;line-height:1.6">Phase 1-এ Generate শুধু demo progress দেখাবে — কোনো credit কাটবে না, real AI output পরের phase-এ AI provider connect হলে আসবে।</p>
+</div></div></div>
+
+<div class="modal" id="authModal"><div class="auth"><div style="display:flex;align-items:center"><h2 id="authTitle">Log In</h2><button class="x" onclick="closeModal('authModal')">×</button></div>
+<p>তোমার নিজের account দিয়ে login / sign up করো। Sign up করলেই 20 credits welcome bonus পাবে।</p>
+<input id="authUsername" placeholder="Username (sign up-এর জন্য)"><input id="authEmail" placeholder="Email" autocomplete="email"><input id="authPass" placeholder="Password" type="password" autocomplete="current-password">
+<button class="generate" onclick="doAuth()">Continue</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA=[
+{t:'1985 Miami Neon Portrait',c:'80s Retro',type:'image',by:'retro.creator',e:'🕶️',g:'linear-gradient(150deg,#ff2e88,#7C3AED 55%,#00c2ff)',h:380,v:12400,l:1200,r:840,d:''},
+{t:'Cyberpunk Street Hero',c:'Cinematic Portrait',type:'image',by:'neon.frame',e:'🤖',g:'linear-gradient(150deg,#00c2ff,#101827 70%)',h:300,v:9800,l:940,r:612,d:''},
+{t:'Anime to Real Transformation',c:'Anime to Real',type:'video',by:'anime.lab',e:'🌸',g:'linear-gradient(150deg,#ffb3d9,#7C3AED)',h:430,v:22100,l:3100,r:1900,d:'0:05'},
+{t:'Golden Cinema Close-Up',c:'Cinematic Portrait',type:'image',by:'film.look',e:'🎬',g:'linear-gradient(150deg,#f5c451,#5b2d0e)',h:340,v:7600,l:820,r:390,d:''},
+{t:'Viral Dance Camera Move',c:'Viral Videos',type:'video',by:'motion.king',e:'💃',g:'linear-gradient(150deg,#CCFF00,#087f5b)',h:460,v:31200,l:4200,r:2600,d:'0:10'},
+{t:'Fantasy Guardian Armor',c:'Fantasy',type:'image',by:'aetheria.art',e:'⚔️',g:'linear-gradient(150deg,#334155,#7C3AED)',h:400,v:8900,l:1100,r:705,d:''},
+{t:'Streetwear Studio Shoot',c:'Streetwear',type:'image',by:'urban.fit',e:'🧢',g:'linear-gradient(150deg,#f97316,#111827)',h:310,v:6400,l:690,r:318,d:''},
+{t:'Retro VHS Birthday Look',c:'80s Retro',type:'video',by:'vhs.days',e:'📼',g:'linear-gradient(150deg,#facc15,#db2777)',h:360,v:15300,l:1800,r:990,d:'0:05'},
+{t:'Moonlight Fantasy Portrait',c:'Fantasy',type:'image',by:'luna.studio',e:'🌙',g:'linear-gradient(150deg,#1e3a8a,#0f172a)',h:440,v:11200,l:1500,r:760,d:''},
+{t:'Anime School Morning',c:'Anime to Real',type:'image',by:'sakura.ai',e:'🎒',g:'linear-gradient(150deg,#93c5fd,#f9a8d4)',h:330,v:8700,l:1020,r:540,d:''},
+{t:'Neon Rain Walk',c:'Viral Videos',type:'video',by:'city.motion',e:'☔',g:'linear-gradient(150deg,#0ea5e9,#312e81)',h:420,v:19800,l:2400,r:1310,d:'0:05'},
+{t:'Vintage Film Star',c:'Trending',type:'image',by:'classic.frame',e:'🎞️',g:'linear-gradient(150deg,#a8a29e,#292524)',h:370,v:10500,l:1300,r:680,d:''}];
+const CATS=['Trending','80s Retro','Anime to Real','Cinematic Portrait','Streetwear','Fantasy','Viral Videos'];
+let mode='all',cat='Trending',current=DATA[0],sortBy='r';
+const fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.0','')+'K':n;
+function renderFilters(){document.getElementById('feed').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('')+
+`<select onchange="sortBy=this.value;render()" aria-label="Sort"><option value="r">Most Remixed</option><option value="l">Most Liked</option><option value="v">Most Viewed</option><option value="new">Newest</option></select>`}
+function render(){renderFilters();const q=document.getElementById('search').value.toLowerCase();
+let list=DATA.map((x,i)=>({...x,i})).filter(x=>(mode==='all'||x.type===mode)&&(cat==='Trending'||x.c===cat)&&(x.t+' '+x.c+' '+x.by).toLowerCase().includes(q));
+if(sortBy!=='new')list.sort((a,b)=>b[sortBy]-a[sortBy]);
+document.getElementById('grid').innerHTML=list.map(x=>`<article class="card"><div class="thumb" style="height:${x.h}px;background:${x.g}">
+<span class="label">${x.type==='video'?'▶ VIDEO • '+x.d:x.c.toUpperCase()}</span>${x.url?(x.type==='video'?`<video src="${x.url}" muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onmouseover="this.play()" onmouseout="this.pause()"></video>`:`<img src="${x.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`):`<div class="art">${x.e}</div>`}${x.type==='video'?'<span class="play">▶</span>':''}</div>
+<button class="remix" onclick="openStudio(${x.i})">✨ Remix</button>
+<div class="meta"><h3>${x.t}</h3><div class="row"><span class="mini" style="background:${x.g}">${x.by[0].toUpperCase()}</span>@${x.by}</div>
+<div class="counts"><span>👁 ${fmt(x.v)}</span><span><button onclick="toggleLike(${x.i},event)" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">❤️ ${fmt(x.l)}</button></span><span>🔁 ${fmt(x.r)}</span></div></div></article>`).join('');
+document.getElementById('empty').style.display=list.length?'none':'block'}
+function setMode(m,el){mode=m;document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');render()}
+document.querySelectorAll('#modeTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.getElementById('search').addEventListener('input',render);
+const SLOTDEF=[['1. Subject / Character','Your photo — খালি রাখলে template-এর character-ই থাকবে।'],['2. Background','Optional — খালি রাখলে template-এর exact background থাকবে।'],['3. Style Reference','Optional — খালি রাখলে template-এর style, lighting ও film grain থাকবে।']];
+function buildSlots(){document.getElementById('slots').innerHTML=SLOTDEF.map((s,i)=>`<div class="slot"><div class="slotTop"><div><b>${s[0]}</b><p>${s[1]}</p></div>
+<label>＋ Gallery<input type="file" accept="image/*" onchange="slotFile(this,${i})"></label></div>
+<div class="slotImg" id="slotImg${i}"><img alt="Slot preview"><button onclick="clearSlot(${i})" aria-label="Remove">×</button></div></div>`).join('')}
+function slotFile(input,i){const f=input.files[0];if(!f)return;const box=document.getElementById('slotImg'+i);box.querySelector('img').src=URL.createObjectURL(f);box.style.display='block';toast('Slot '+(i+1)+' photo যোগ হয়েছে — শুধু তোমার browser-এ preview')}
+function clearSlot(i){const box=document.getElementById('slotImg'+i);box.style.display='none';box.querySelector('img').removeAttribute('src')}
+function openStudio(i){current=DATA[i];document.getElementById('studioTitle').textContent=(current.type==='video'?'Video':'Image')+' Remix Studio';
+document.getElementById('studioSub').textContent=current.t+' • @'+current.by;buildSlots();resetGenerate();showTab('ref');
+document.getElementById('videoOpts').classList.toggle('show',current.type==='video');updateCost();
+document.getElementById('studioModal').classList.add('open')}
+function updateCost(){const c=current.type==='video'?document.getElementById('duration').value:10;document.getElementById('cost').textContent=c+' Credits'}
+function showTab(tab){document.getElementById('tabRef').classList.toggle('on',tab==='ref');document.getElementById('tabOut').classList.toggle('on',tab==='out');
+const p=document.getElementById('preview');p.style.background=current.g;document.getElementById('previewArt').textContent=current.e;
+document.getElementById('previewCap').textContent=tab==='ref'?'REFERENCE • '+current.t:'OUTPUT PREVIEW • demo'}
+function resetGenerate(){document.getElementById('progress').style.display='none';document.getElementById('outBtns').style.display='none';
+const b=document.getElementById('generate');b.disabled=false;b.textContent='🚀 Generate Remix'}
+function generate(){showTab('out');const steps=[['Queued…',12],['Analyzing Slots…',38],['Rendering…',72],['Completed ✓ demo output',100]];let k=0;
+const box=document.getElementById('progress'),fill=document.getElementById('barFill'),txt=document.getElementById('progressText'),btn=document.getElementById('generate');
+box.style.display='block';btn.disabled=true;btn.textContent='Generating…';
+const tick=()=>{txt.textContent=steps[k][0];fill.style.width=steps[k][1]+'%';k++;
+if(k<steps.length)setTimeout(tick,650);else{btn.disabled=false;btn.textContent='🚀 Generate Remix';document.getElementById('outBtns').style.display='flex';
+toast('Demo output ready — real AI generation পরের phase-এ')}};tick()}
+document.getElementById('toggles').innerHTML=['Keep Glasses','Exact Face Match','80s Haircut','No Text'].map(t=>`<button class="toggle" onclick="this.classList.toggle('on')">${t}</button>`).join('');
+function openAuth(t){document.getElementById('authTitle').textContent=t;document.getElementById('authModal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+let toastTimer;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3400)}
+render();
+</script><script>
+// ===== Phase 3 v2: direct Supabase REST/Auth fetch (no CDN dependency) =====
+const SUPABASE_URL = "https://yqmpvqrozvzumjbwakdg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SAw4x_iSXvoisLRCppBMsg_fY5zKBM7";
+let sessionUser = null, myProfile = null;
+let accessToken = localStorage.getItem('remix_access_token') || null;
+function headers(json){
+  const h = {apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: 'Bearer ' + (accessToken || SUPABASE_PUBLISHABLE_KEY)};
+  if(json) h['Content-Type'] = 'application/json';
+  return h;
+}
+async function api(path, opts){
+  opts = opts || {};
+  const res = await fetch(SUPABASE_URL + path, {
+    method: opts.method || 'GET',
+    headers: Object.assign(headers(opts.body !== undefined), opts.headers || {}),
+    body: opts.body !== undefined ? (typeof opts.body === 'string' || opts.body instanceof Blob ? opts.body : JSON.stringify(opts.body)) : undefined
+  });
+  const text = await res.text();
+  let data = null; try{ data = text ? JSON.parse(text) : null; }catch(e){ data = text; }
+  if(!res.ok) throw new Error((data && (data.message || data.msg || data.error_description || data.error)) || ('Error ' + res.status));
+  return data;
+}
+async function loadProfile(){
+  const badge = document.getElementById('creditBadge');
+  if(!sessionUser){ badge.textContent = '⚡ — Credits'; return; }
+  const rows = await api('/rest/v1/profiles?select=*&id=eq.' + sessionUser.id);
+  myProfile = rows && rows[0];
+  if(myProfile){
+    badge.textContent = '⚡ ' + myProfile.credits_balance + ' Credits';
+    document.getElementById('loginBtn').textContent = '@' + myProfile.username + (myProfile.role==='admin' ? ' 👑' : '');
+  }
+  const sbBtn = document.getElementById('signupBtn');
+  sbBtn.textContent = 'Log Out';
+  sbBtn.onclick = () => { localStorage.removeItem('remix_access_token'); location.reload(); };
+}
+async function loadFeed(){
+  try{
+    const data = await api('/rest/v1/media_items?select=*&status=eq.published&visibility=eq.public&order=created_at.desc&limit=60');
+    document.querySelector('.demo').textContent = '● PHASE 3 CONNECTED — real login, upload ও feed চালু';
+    if(!data.length){ toast('Feed এখনো খালি — প্রথম template upload করো'); return; }
+    const ids = [...new Set(data.map(x=>x.creator_id))];
+    const profs = await api('/rest/v1/public_profiles?select=id,username&id=in.(' + ids.join(',') + ')');
+    const names = Object.fromEntries((profs||[]).map(p=>[p.id,p.username]));
+    DATA.length = 0;
+    data.forEach((m,i)=>DATA.push({
+      id:m.id, t:m.title, c:(m.categories||['Trending'])[0], type:m.media_type,
+      by:names[m.creator_id]||'creator', e:m.media_type==='video'?'🎬':'🖼️',
+      g:'linear-gradient(150deg,#27272A,#121216)', h:340+(i%4)*30,
+      v:m.views_count, l:m.likes_count, r:m.remix_count,
+      d:m.duration_seconds ? '0:'+String(m.duration_seconds).padStart(2,'0') : '',
+      url:SUPABASE_URL + '/storage/v1/object/public/media-uploads/' + m.storage_path
+    }));
+    render();
+  }catch(e){ toast('Feed load হয়নি: ' + e.message); }
+}
+async function doAuth(){
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPass').value;
+  const username = document.getElementById('authUsername').value.trim();
+  const isSignup = document.getElementById('authTitle').textContent.includes('Sign Up');
+  try{
+    const data = isSignup
+      ? await api('/auth/v1/signup', {method:'POST', body:{email, password, data:{username}}})
+      : await api('/auth/v1/token?grant_type=password', {method:'POST', body:{email, password}});
+    if(data.access_token){
+      accessToken = data.access_token;
+      localStorage.setItem('remix_access_token', accessToken);
+      sessionUser = data.user;
+    } else if(isSignup){
+      toast('Account তৈরি হয়েছে — email confirm করে login করো'); closeModal('authModal'); return;
+    }
+    closeModal('authModal');
+    toast(isSignup ? 'Account তৈরি হয়েছে — 20 credits bonus 🎉' : 'Login হয়েছে 🎉');
+    await loadProfile(); await loadFeed();
+  }catch(e){ toast('Login হয়নি: ' + e.message); }
+}
+const _openAuth = openAuth;
+openAuth = function(t){
+  _openAuth(t);
+  document.getElementById('authUsername').style.display = t.includes('Sign Up') ? '' : 'none';
+};
+function openUpload(){
+  if(!sessionUser){ openAuth('Log In'); toast('Upload করতে আগে login করো'); return; }
+  document.getElementById('uploadModal').classList.add('open');
+}
+async function uploadFile(bucket, path, file){
+  return api('/storage/v1/object/' + bucket + '/' + path,
+    {method:'POST', body:file, headers:{'Content-Type': file.type || 'application/octet-stream', 'x-upsert':'false'}});
+}
+async function doUpload(){
+  const file = document.getElementById('upFile').files[0];
+  const title = document.getElementById('upTitle').value.trim();
+  const category = document.getElementById('upCategory').value;
+  const prompt = document.getElementById('upPrompt').value.trim();
+  const visibility = document.getElementById('upVisibility').value;
+  if(!file || !title || !prompt){ toast('File, title আর default prompt লাগবে'); return; }
+  const isVideo = file.type.startsWith('video/');
+  if(file.size > (isVideo ? 100 : 20) * 1024 * 1024){ toast('File বেশি বড়'); return; }
+  try{
+    const ext = (file.name.split('.').pop()||'bin').toLowerCase();
+    const path = sessionUser.id + '/' + Date.now() + '.' + ext;
+    await uploadFile('media-uploads', path, file);
+    await api('/rest/v1/media_items', {method:'POST', headers:{Prefer:'return=minimal'}, body:{
+      creator_id: sessionUser.id, media_type: isVideo?'video':'image', title,
+      categories:[category], storage_path:path, default_prompt:prompt, visibility
+    }});
+    closeModal('uploadModal'); toast('Template upload হয়েছে 🎉'); await loadFeed();
+  }catch(e){ toast('Upload হয়নি: ' + e.message); }
+}
+async function toggleLike(i, ev){
+  ev.stopPropagation();
+  if(!DATA[i].id){ toast('Demo card — real template upload হলে like চলবে'); return; }
+  if(!sessionUser){ openAuth('Log In'); return; }
+  try{
+    const data = await api('/rest/v1/rpc/toggle_media_like', {method:'POST', body:{p_media_id: DATA[i].id}});
+    if(data && data[0]){ DATA[i].l = data[0].likes_count; render(); }
+  }catch(e){ toast(e.message); }
+}
+const _openStudio = openStudio;
+openStudio = function(i){
+  _openStudio(i);
+  if(DATA[i].id){
+    let vk = localStorage.getItem('viewer_key');
+    if(!vk){ vk = 'v_' + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem('viewer_key', vk); }
+    api('/rest/v1/rpc/increment_media_view', {method:'POST', body:{p_media_id: DATA[i].id, p_viewer_key: vk}}).catch(()=>{});
+  }
+};
+const _generate = generate;
+generate = async function(){
+  if(!current.id){ _generate(); return; }
+  if(!sessionUser){ closeModal('studioModal'); openAuth('Log In'); toast('Remix করতে আগে login করো'); return; }
+  const btn = document.getElementById('generate');
+  btn.disabled = true; btn.textContent = 'Job তৈরি হচ্ছে…';
+  try{
+    const slotPaths = [null,null,null];
+    const inputs = document.querySelectorAll('#slots input[type=file]');
+    for(let k=0;k<3;k++){
+      const f = inputs[k] && inputs[k].files[0];
+      if(!f) continue;
+      const ext = (f.name.split('.').pop()||'jpg').toLowerCase();
+      const path = sessionUser.id + '/' + Date.now() + '-slot' + (k+1) + '.' + ext;
+      await uploadFile('slot-uploads', path, f);
+      slotPaths[k] = path;
+    }
+    const jobId = await api('/rest/v1/rpc/create_remix_job', {method:'POST', body:{
+      p_template_id: current.id,
+      p_subject_path: slotPaths[0], p_background_path: slotPaths[1], p_style_path: slotPaths[2],
+      p_user_prompt: document.getElementById('prompt').value.trim() || null,
+      p_aspect_ratio: current.type==='video' ? document.getElementById('ratio').value.split(' ')[0] : null,
+      p_duration_seconds: current.type==='video' ? (document.getElementById('duration').value === '50' ? 10 : 5) : null
+    }});
+    showTab('out');
+    document.getElementById('progress').style.display = 'block';
+    document.getElementById('barFill').style.width = '15%';
+    document.getElementById('progressText').textContent = 'Queued ✓ Job: ' + jobId + ' — AI provider connect হলে rendering শুরু হবে';
+    toast('Remix job queue-তে গেছে, credit কেটেছে');
+    await loadProfile();
+  }catch(e){ toast('হয়নি: ' + e.message); }
+  btn.disabled = false; btn.textContent = '🚀 Generate Remix';
+};
+document.body.insertAdjacentHTML('beforeend', `
+<div class="modal" id="uploadModal"><div class="auth" style="width:min(520px,100%)">
+<div style="display:flex;align-items:center"><h2>Upload Template</h2><button class="x" onclick="closeModal('uploadModal')">×</button></div>
+<p>Image (JPG/PNG/WEBP, 20MB) বা Video (MP4/MOV, 100MB)।</p>
+<input id="upFile" type="file" accept="image/*,video/mp4,video/quicktime">
+<input id="upTitle" placeholder="Title — e.g. 1985 Miami Neon Portrait">
+<select id="upCategory" style="width:100%;background:#121216;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin:8px 0">
+${CATS.filter(c=>c!=='Trending').map(c=>`<option>${c}</option>`).join('')}</select>
+<input id="upPrompt" placeholder="Default remix prompt — কেউ prompt না লিখলে এটাই চলবে">
+<select id="upVisibility" style="width:100%;background:#121216;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin:8px 0">
+<option value="public">Public — credit reward-এর জন্য eligible</option><option value="private">Private</option></select>
+<button class="generate" onclick="doUpload()">Upload</button></div></div>`);
+(async function init(){
+  if(accessToken){
+    try{ sessionUser = await api('/auth/v1/user'); await loadProfile(); }
+    catch(e){ accessToken = null; localStorage.removeItem('remix_access_token'); }
+  }
+  await loadFeed();
+})();
+</script>
+</body></html>
