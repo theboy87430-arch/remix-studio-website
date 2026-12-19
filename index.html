@@ -223,7 +223,7 @@ async function loadProfile(){
 async function loadFeed(){
   try{
     const data = await api('/rest/v1/media_items?select=*&status=eq.published&visibility=eq.public&order=created_at.desc&limit=60');
-    document.querySelector('.demo').textContent = '● PHASE 4 — AI image remix চালু (fal.ai)';
+    document.querySelector('.demo').textContent = '● PHASE 4 — AI image remix চালু (free Pollinations)';
     if(!data.length){ toast('Feed এখনো খালি — প্রথম template upload করো'); return; }
     const ids = [...new Set(data.map(x=>x.creator_id))];
     const profs = await api('/rest/v1/public_profiles?select=id,username&id=in.(' + ids.join(',') + ')');
