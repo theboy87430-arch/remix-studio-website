@@ -82,15 +82,23 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 .googleBtn:hover{background:#f1f1f1}
 .orLine{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px;margin:14px 0}
 .orLine:before,.orLine:after{content:'';flex:1;height:1px;background:var(--line)}
+
+.creGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin:22px 0 60px}
+.creCard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.creCard img,.creCard video{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#18181B}
+.creBody{padding:14px}.creBody b{display:block;margin-bottom:4px}.creBody span{color:var(--muted);font-size:12px}
+.creBtns{display:flex;gap:8px;margin-top:12px}.creBtns .btn{flex:1;text-align:center}
+.statusPill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#27272A}
+.statusPill.completed{background:var(--lime);color:#111}.statusPill.failed{background:#7f1d1d;color:#fecaca}
 </style></head><body>
 <header class="top"><nav class="nav">
 <a class="logo" href="#"><span class="mark">R</span><span>REMIX STUDIO<small>AI IMAGE • VIDEO</small></span></a>
-<div class="tabs" id="modeTabs"><button class="on" data-mode="all">Explore All</button><button data-mode="image">Image Remix</button><button data-mode="video">Video Remix</button></div>
+<div class="tabs" id="modeTabs"><button class="on" data-mode="all">Explore All</button><button data-mode="image">Image Remix</button><button data-mode="video">Video Remix</button><button data-mode="creations" onclick="showCreations()">My Creations</button></div>
 <label class="search">⌕ <input id="search" type="search" name="q7x9-remix-find" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='Search "80s Retro", "Cyberpunk", "Cinema"…'></label>
 <button class="btn" onclick="openUpload()">＋ Upload</button><button class="btn ghost" id="loginBtn" onclick="openAuth('Log In')">Log In</button>
 <button class="btn lime" id="signupBtn" onclick="openAuth('Sign Up Free')">Sign Up Free</button>
 <span class="credit" id="creditBadge" title="Credit wallet">⚡ — Credits</span>
-<button class="avatar" onclick="toast('Profile, My Creations and Credit Ledger are coming soon')" aria-label="Profile">G</button>
+<button class="avatar" onclick="showCreations()" aria-label="Profile">G</button>
 </nav></header>
 
 <main class="wrap">
@@ -109,9 +117,15 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 <div class="filters" id="feed"></div>
 <section class="grid" id="grid"></section>
 <div class="empty" id="empty">No templates found. Try a different search or category.</div>
+<section id="creationsPage" style="display:none">
+<h1 style="font-size:clamp(30px,5vw,46px);margin:26px 0 6px">My Creations</h1>
+<p style="color:var(--muted);margin:0">Every image and video you remix will live here — your creation history.</p>
+<div class="creGrid" id="creGrid"></div>
+<div class="empty" id="creEmpty" style="display:none">No creations yet. Remix a template and your result will appear here.</div>
+</section>
 </main>
 
-<nav class="bottomNav"><button class="on" onclick="setMode('all',this)">Explore</button><button onclick="setMode('video',this)">Videos</button><button onclick="toast('Upload your own template')">＋ Upload</button><button onclick="toast('Profile is coming soon')">Profile</button></nav>
+<nav class="bottomNav"><button class="on" onclick="setMode('all',this)">Explore</button><button onclick="setMode('video',this)">Videos</button><button onclick="toast('Upload your own template')">＋ Upload</button><button onclick="showCreations()">Creations</button></nav>
 
 <div class="modal" id="studioModal" role="dialog" aria-modal="true"><div class="studio">
 <div class="studioHead"><span class="mark">✨</span><div><h2 id="studioTitle">Remix Studio</h2><div style="color:var(--muted);font-size:12px" id="studioSub"></div></div><button class="x" onclick="closeModal('studioModal')">×</button></div>
@@ -177,7 +191,7 @@ document.getElementById('grid').innerHTML=list.map(x=>`<article class="card"><di
 document.getElementById('empty').style.display=list.length?'none':'block'}
 function setMode(m,el){mode=m;document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
 document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');render()}
-document.querySelectorAll('#modeTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('#modeTabs button').forEach(b=>{if(b.dataset.mode!=='creations')b.onclick=()=>{showHome();setMode(b.dataset.mode);}});
 const _searchEl=document.getElementById('search');_searchEl.value='';_searchEl.addEventListener('input',render);
 const _clearAutofill=()=>{if(_searchEl.value.includes('@')){_searchEl.value='';render();}};
 window.addEventListener('pageshow',_clearAutofill);
@@ -433,6 +447,39 @@ async function claimGift(){
     toast(e.message.includes('already') ? 'Gift already claimed' : 'Claim Failed: '+e.message);
     if(e.message.includes('already')) closeModal('giftModal');
   }
+}
+
+function showHome(){document.getElementById('creationsPage').style.display='none';
+document.querySelector('.hero').style.display='';document.getElementById('feed').style.display='';
+document.getElementById('grid').style.display='';document.getElementById('empty').style.display='';}
+async function showCreations(){
+  if(!sessionUser){openAuth('Log In');toast('Log in to see your creations');return;}
+  document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode==='creations'));
+  document.querySelector('.hero').style.display='none';document.getElementById('feed').style.display='none';
+  document.getElementById('grid').style.display='none';document.getElementById('empty').style.display='none';
+  const page=document.getElementById('creationsPage');page.style.display='block';window.scrollTo({top:0,behavior:'smooth'});
+  const grid=document.getElementById('creGrid');grid.innerHTML='<p style="color:var(--muted)">Loading your creations…</p>';
+  try{
+    const jobs=await api('/rest/v1/remix_jobs?select=*&order=created_at.desc&limit=100');
+    const tids=[...new Set((jobs||[]).map(j=>j.template_id))];
+    let titles={};
+    if(tids.length){const ms=await api('/rest/v1/media_items?select=id,title&id=in.('+tids.join(',')+')');
+      titles=Object.fromEntries((ms||[]).map(m=>[m.id,m.title]));}
+    document.getElementById('creEmpty').style.display=jobs&&jobs.length?'none':'block';
+    grid.innerHTML=(jobs||[]).map(j=>{
+      const url=j.output_path?SUPABASE_URL+'/storage/v1/object/public/remix-outputs/'+j.output_path:null;
+      const media=url?(j.media_type==='video'
+        ?'<video src="'+url+'" muted loop playsinline controls></video>'
+        :'<img src="'+url+'" alt="AI remix">')
+        :'<div style="aspect-ratio:1;display:grid;place-items:center;font-size:54px;background:#18181B">'+(j.status==='failed'?'⚠️':'⏳')+'</div>';
+      const when=new Date(j.created_at).toLocaleString();
+      return '<div class="creCard">'+media+'<div class="creBody"><b>'+(titles[j.template_id]||'Remix')+'</b>'
+        +'<span class="statusPill '+j.status+'">'+j.status+'</span> <span>'+when+'</span>'
+        +(url?'<div class="creBtns"><a class="btn lime" href="'+url+'" target="_blank" download>Download</a>'
+        +'<button class="btn" onclick="window.open(\''+url+'\',\'_blank\')">View</button></div>':'')
+        +'</div></div>';
+    }).join('');
+  }catch(e){grid.innerHTML='';toast('Could not load creations: '+e.message);}
 }
 (async function init(){
   // Google OAuth returns tokens in the URL hash.
