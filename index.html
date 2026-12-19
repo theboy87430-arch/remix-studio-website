@@ -73,7 +73,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 <header class="top"><nav class="nav">
 <a class="logo" href="#"><span class="mark">R</span><span>REMIX STUDIO<small>AI IMAGE • VIDEO</small></span></a>
 <div class="tabs" id="modeTabs"><button class="on" data-mode="all">Explore All</button><button data-mode="image">Image Remix</button><button data-mode="video">Video Remix</button></div>
-<label class="search">⌕ <input id="search" type="search" name="remix-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='Search "80s Retro", "Cyberpunk", "Cinema"…'></label>
+<label class="search">⌕ <input id="search" type="search" name="q7x9-remix-find" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='Search "80s Retro", "Cyberpunk", "Cinema"…'></label>
 <button class="btn" onclick="openUpload()">＋ Upload</button><button class="btn ghost" id="loginBtn" onclick="openAuth('Log In')">Log In</button>
 <button class="btn lime" id="signupBtn" onclick="openAuth('Sign Up Free')">Sign Up Free</button>
 <span class="credit" id="creditBadge" title="Credit wallet">⚡ — Credits</span>
@@ -155,7 +155,10 @@ document.getElementById('empty').style.display=list.length?'none':'block'}
 function setMode(m,el){mode=m;document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
 document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');render()}
 document.querySelectorAll('#modeTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-const _searchEl=document.getElementById('search');_searchEl.value='';_searchEl.addEventListener('input',render);window.addEventListener('pageshow',()=>{if(_searchEl.value.includes('@')){_searchEl.value='';render();}});
+const _searchEl=document.getElementById('search');_searchEl.value='';_searchEl.addEventListener('input',render);
+const _clearAutofill=()=>{if(_searchEl.value.includes('@')){_searchEl.value='';render();}};
+window.addEventListener('pageshow',_clearAutofill);
+let _afTries=0;const _afTimer=setInterval(()=>{_clearAutofill();if(++_afTries>20)clearInterval(_afTimer);},250);
 const SLOTDEF=[['1. Subject / Character','Your photo — খালি রাখলে template-এর character-ই থাকবে।'],['2. Background','Optional — খালি রাখলে template-এর exact background থাকবে।'],['3. Style Reference','Optional — খালি রাখলে template-এর style, lighting ও film grain থাকবে।']];
 function buildSlots(){document.getElementById('slots').innerHTML=SLOTDEF.map((s,i)=>`<div class="slot"><div class="slotTop"><div><b>${s[0]}</b><p>${s[1]}</p></div>
 <label>＋ Gallery<input type="file" accept="image/*" onchange="slotFile(this,${i})"></label></div>
