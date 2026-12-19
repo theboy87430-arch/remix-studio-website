@@ -69,6 +69,19 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 @media(max-width:640px){.nav{padding:11px 14px;gap:10px}.logo small{display:none}.search{display:none}.credit{display:none}.wrap{padding:16px 14px 104px}.heroTxt{padding:28px 22px}.filters{top:61px}.remix{opacity:1;transform:none}
 .bottomNav{display:flex;position:fixed;left:14px;right:14px;bottom:14px;z-index:60;background:rgba(24,24,27,.92);backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:999px;padding:7px;justify-content:space-around}
 .bottomNav button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:12px;padding:9px 12px;border-radius:999px}.bottomNav button.on{background:var(--lime);color:#09090B}}
+
+.giftWrap{text-align:center;padding:10px 0 4px}
+.giftBox{font-size:92px;line-height:1;display:inline-block;animation:giftBounce 1.2s ease-in-out infinite;filter:drop-shadow(0 14px 28px rgba(204,255,0,.25))}
+@keyframes giftBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.giftBox.open{animation:giftOpen .7s ease forwards}
+@keyframes giftOpen{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1.15)}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(340px) rotate(560deg);opacity:0}}
+.googleBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111;border:0;border-radius:13px;padding:14px;font-weight:800;font-size:15px;cursor:pointer}
+.googleBtn:hover{background:#f1f1f1}
+.orLine{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px;margin:14px 0}
+.orLine:before,.orLine:after{content:'';flex:1;height:1px;background:var(--line)}
 </style></head><body>
 <header class="top"><nav class="nav">
 <a class="logo" href="#"><span class="mark">R</span><span>REMIX STUDIO<small>AI IMAGE • VIDEO</small></span></a>
@@ -119,9 +132,19 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 </div></div></div>
 
 <div class="modal" id="authModal"><div class="auth"><div style="display:flex;align-items:center"><h2 id="authTitle">Log In</h2><button class="x" onclick="closeModal('authModal')">×</button></div>
-<p>তোমার নিজের account দিয়ে login / sign up করো। Sign up করলেই 20 credits welcome bonus পাবে।</p>
+<p>এক click-এ Gmail দিয়ে login করো। প্রথম login-এ gift box থেকে 20 credits free পাবে 🎁</p>
+<button class="googleBtn" onclick="googleLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
+<div class="orLine">অথবা email দিয়ে</div>
 <input id="authUsername" placeholder="Username (sign up-এর জন্য)"><input id="authEmail" placeholder="Email" autocomplete="email"><input id="authPass" placeholder="Password" type="password" autocomplete="current-password">
 <button class="generate" onclick="doAuth()">Continue</button></div></div>
+<div class="modal" id="giftModal"><div class="auth" style="position:relative;text-align:center"><div class="confetti" id="confetti"></div>
+<h2 style="margin:4px 0">Welcome Gift! 🎉</h2>
+<p>তোমার জন্য একটা gift box অপেক্ষা করছে</p>
+<div class="giftWrap"><span class="giftBox" id="giftBox">🎁</span></div>
+<p id="giftText" style="font-weight:700;color:#fff">Claim করলেই 20 credits free!</p>
+<button class="generate" id="claimBtn" onclick="claimGift()">🎁 Claim 20 Credits</button>
+<button class="x" style="position:absolute;top:10px;right:12px" onclick="closeModal('giftModal')">×</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -261,7 +284,7 @@ async function doAuth(){
     }
     closeModal('authModal');
     toast(isSignup ? 'Account তৈরি হয়েছে — 20 credits bonus 🎉' : 'Login হয়েছে 🎉');
-    await loadProfile(); await loadFeed();
+    await loadProfile(); await loadFeed(); await maybeShowGift();
   }catch(e){ toast('Login হয়নি: ' + e.message); }
 }
 const _openAuth = openAuth;
@@ -375,12 +398,52 @@ ${CATS.filter(c=>c!=='Trending').map(c=>`<option>${c}</option>`).join('')}</sele
 <select id="upVisibility" style="width:100%;background:#121216;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin:8px 0">
 <option value="public">Public — credit reward-এর জন্য eligible</option><option value="private">Private</option></select>
 <button class="generate" onclick="doUpload()">Upload</button></div></div>`);
+
+function googleLogin(){
+  const redirect = location.origin + location.pathname;
+  location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirect);
+}
+async function maybeShowGift(){
+  if(!sessionUser) return;
+  try{
+    const rows = await api('/rest/v1/credit_ledger?select=id&reason=eq.signup_bonus&limit=1');
+    if(!rows.length) document.getElementById('giftModal').classList.add('open');
+  }catch(e){}
+}
+async function claimGift(){
+  const btn=document.getElementById('claimBtn'); btn.disabled=true; btn.textContent='Opening…';
+  try{
+    const balance = await api('/rest/v1/rpc/claim_signup_bonus',{method:'POST',body:{}});
+    document.getElementById('giftBox').textContent='🎉';
+    document.getElementById('giftBox').classList.add('open');
+    document.getElementById('giftText').textContent='+20 Credits যোগ হয়েছে! Balance: ' + balance + ' ⚡';
+    const conf=document.getElementById('confetti'); conf.innerHTML='';
+    const colors=['#CCFF00','#ff2e88','#00c2ff','#FFC107','#7C3AED'];
+    for(let i=0;i<40;i++){const el=document.createElement('i');el.style.left=Math.random()*100+'%';el.style.background=colors[i%5];el.style.animationDelay=(Math.random()*.5)+'s';conf.appendChild(el);}
+    btn.textContent='✓ Claimed';
+    await loadProfile();
+    setTimeout(()=>closeModal('giftModal'),2600);
+  }catch(e){
+    btn.disabled=false; btn.textContent='🎁 Claim 20 Credits';
+    toast(e.message.includes('already') ? 'Gift আগেই claim করা হয়েছে' : 'Claim হয়নি: '+e.message);
+    if(e.message.includes('already')) closeModal('giftModal');
+  }
+}
 (async function init(){
+  // Google OAuth returns tokens in the URL hash.
+  if(location.hash.includes('access_token=')){
+    const hp=new URLSearchParams(location.hash.slice(1));
+    const t=hp.get('access_token');
+    if(t){ accessToken=t; localStorage.setItem('remix_access_token',t); }
+    history.replaceState(null,'',location.pathname);
+  }
   if(accessToken){
     try{ sessionUser = await api('/auth/v1/user'); await loadProfile(); }
     catch(e){ accessToken = null; localStorage.removeItem('remix_access_token'); }
   }
   await loadFeed();
+  if(sessionUser){ await maybeShowGift(); }
+  else if(!sessionStorage.getItem('login_prompted')){ sessionStorage.setItem('login_prompted','1'); setTimeout(()=>openAuth('Log In'),900); }
 })();
 </script>
 </body></html>
