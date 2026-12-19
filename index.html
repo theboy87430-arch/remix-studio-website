@@ -51,7 +51,7 @@ h1{font-size:clamp(36px,5vw,64px);line-height:.98;margin:16px 0}h1 em{color:var(
 .pane{padding:22px}.pane+.pane{border-left:1px solid var(--line)}
 .seg{display:flex;background:#09090B;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:16px}.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px;border-radius:999px;font-weight:800}.seg button.on{background:#fff;color:#09090B}
 .preview{min-height:430px;border-radius:20px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border:1px solid var(--line)}
-.preview .art{font-size:110px}.preview .cap{position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.55);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.preview .art{font-size:110px;width:100%;height:100%;display:grid;place-items:center}.preview .art img,.preview .art video{width:100%;height:100%;max-height:560px;object-fit:contain;display:block}.preview .cap{position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.55);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:700}
 .inherit{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.inherit span{color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:999px;font-size:12px}
 .slot{border:1.5px dashed var(--line2);border-radius:16px;padding:14px;margin-bottom:12px;background:#121216}.slotTop{display:flex;align-items:center;gap:10px}.slot b{font-size:14px}.slot p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .slot label{margin-left:auto;background:#27272A;border:1px solid var(--line2);padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}.slot input{display:none}
@@ -188,14 +188,20 @@ function buildSlots(){document.getElementById('slots').innerHTML=SLOTDEF.map((s,
 <div class="slotImg" id="slotImg${i}"><img alt="Slot preview"><button onclick="clearSlot(${i})" aria-label="Remove">×</button></div></div>`).join('')}
 function slotFile(input,i){const f=input.files[0];if(!f)return;const box=document.getElementById('slotImg'+i);box.querySelector('img').src=URL.createObjectURL(f);box.style.display='block';toast('Slot '+(i+1)+' photo added')}
 function clearSlot(i){const box=document.getElementById('slotImg'+i);box.style.display='none';box.querySelector('img').removeAttribute('src')}
-function openStudio(i){current=DATA[i];document.getElementById('studioTitle').textContent=(current.type==='video'?'Video':'Image')+' Remix Studio';
+function openStudio(i){current=DATA[i];outputUrl=null;document.getElementById('studioTitle').textContent=(current.type==='video'?'Video':'Image')+' Remix Studio';
 document.getElementById('studioSub').textContent=current.t+' • @'+current.by;buildSlots();resetGenerate();showTab('ref');
 document.getElementById('videoOpts').classList.toggle('show',current.type==='video');updateCost();
 document.getElementById('studioModal').classList.add('open')}
 function updateCost(){const c=current.type==='video'?document.getElementById('duration').value:10;document.getElementById('cost').textContent=c+' Credits'}
+let outputUrl=null;
 function showTab(tab){document.getElementById('tabRef').classList.toggle('on',tab==='ref');document.getElementById('tabOut').classList.toggle('on',tab==='out');
-const p=document.getElementById('preview');p.style.background=current.g;document.getElementById('previewArt').textContent=current.e;
-document.getElementById('previewCap').textContent=tab==='ref'?'REFERENCE • '+current.t:'OUTPUT PREVIEW • demo'}
+const p=document.getElementById('preview');p.style.background=current.g;const art=document.getElementById('previewArt');
+if(tab==='ref'&&current.url){art.innerHTML=current.type==='video'
+?'<video src="'+current.url+'" autoplay muted loop playsinline controls></video>'
+:'<img src="'+current.url+'" alt="'+current.t+'">';}
+else if(tab==='out'&&outputUrl){art.innerHTML='<img src="'+outputUrl+'" alt="AI remix output">';}
+else{art.textContent=current.e;}
+document.getElementById('previewCap').textContent=tab==='ref'?'REFERENCE • '+current.t:(outputUrl?'OUTPUT • AI REMIX':'OUTPUT PREVIEW')}
 function resetGenerate(){document.getElementById('progress').style.display='none';document.getElementById('outBtns').style.display='none';
 const b=document.getElementById('generate');b.disabled=false;b.textContent='🚀 Generate Remix'}
 function generate(){showTab('out');const steps=[['Queued…',12],['Analyzing Slots…',38],['Rendering…',72],['Completed ✓ demo output',100]];let k=0;
@@ -374,8 +380,7 @@ generate = async function(){
       document.getElementById('barFill').style.width = '65%';
       const result = await api('/functions/v1/remix-worker', {method:'POST', body:{job_id: jobId}});
       if(!result || !result.output_url) throw new Error('No AI output received — your credits were refunded');
-      document.getElementById('previewArt').innerHTML =
-        '<img src="' + result.output_url + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" alt="AI remix output">';
+      outputUrl = result.output_url; showTab('out');
       document.getElementById('barFill').style.width = '100%';
       document.getElementById('progressText').textContent = 'Completed ✓ Your AI remix is ready!';
       document.getElementById('outBtns').style.display = 'flex';
