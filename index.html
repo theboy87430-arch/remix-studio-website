@@ -343,15 +343,21 @@ async function doUpload(){
   const isVideo = file.type.startsWith('video/');
   if(file.size > (isVideo ? 100 : 20) * 1024 * 1024){ toast('File is too large'); return; }
   try{
+    toast('Checking for duplicates…');
+    const buf = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    const fileHash = [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const dup = await api('/rest/v1/media_items?select=id,title&file_hash=eq.' + fileHash + '&limit=1');
+    if(dup && dup.length){ toast('This exact file is already uploaded as "' + dup[0].title + '" — duplicates are not allowed'); return; }
     const ext = (file.name.split('.').pop()||'bin').toLowerCase();
     const path = sessionUser.id + '/' + Date.now() + '.' + ext;
     await uploadFile('media-uploads', path, file);
     await api('/rest/v1/media_items', {method:'POST', headers:{Prefer:'return=minimal'}, body:{
       creator_id: sessionUser.id, media_type: isVideo?'video':'image', title,
-      categories:[category], storage_path:path, default_prompt:prompt, visibility
+      categories:[category], storage_path:path, default_prompt:prompt, visibility, file_hash:fileHash
     }});
     closeModal('uploadModal'); toast('Template uploaded 🎉'); await loadFeed();
-  }catch(e){ toast('Upload failed: ' + e.message); }
+  }catch(e){ toast(/duplicate|unique/i.test(e.message) ? 'This exact file is already uploaded — duplicates are not allowed' : 'Upload failed: ' + e.message); }
 }
 async function toggleLike(i, ev){
   ev.stopPropagation();
