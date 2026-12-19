@@ -143,6 +143,9 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 <label style="font-weight:800;font-size:14px">Prompt & Fine-Tuning <span style="color:var(--muted);font-weight:500">(optional)</span></label>
 <textarea id="prompt" placeholder="e.g. Put my face into the 80s jacket, keep my beard, change jacket color to red, do not add sunglasses"></textarea>
 <div class="toggles" id="toggles"></div>
+<label style="font-weight:800;font-size:14px;display:block;margin-top:14px">Wear the template outfit?</label>
+<p style="color:var(--muted);font-size:12px;margin:4px 0 8px">Yes = everything matches the template, including the exact outfit. No = keep the outfit from your uploaded photo; only the pose/reaction, background and style are remixed.</p>
+<div class="sizeRow" id="outfitRow"></div>
 <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">Output Size</label>
 <div class="sizeRow" id="sizeRow"></div>
 <div class="opts" id="videoOpts"><label>Aspect Ratio<select id="ratio"><option>9:16 Vertical</option><option>16:9 Landscape</option><option>1:1 Square</option></select></label>
@@ -232,6 +235,12 @@ const tick=()=>{txt.textContent=steps[k][0];fill.style.width=steps[k][1]+'%';k++
 if(k<steps.length)setTimeout(tick,650);else{btn.disabled=false;btn.textContent='🚀 Generate Remix';document.getElementById('outBtns').style.display='flex';
 toast('Demo output ready')}};tick()}
 
+
+let wearTemplateOutfit=true;
+function buildOutfit(){document.getElementById('outfitRow').innerHTML=
+`<button class="sizeChip${wearTemplateOutfit?' on':''}" onclick="wearTemplateOutfit=true;buildOutfit()">Yes<small>Template outfit</small></button>`
++`<button class="sizeChip${!wearTemplateOutfit?' on':''}" onclick="wearTemplateOutfit=false;buildOutfit()">No<small>My photo outfit</small></button>`}
+buildOutfit();
 let selectedSize='1:1';
 const SIZES=[['1:1','Square'],['9:16','Reels / Story'],['16:9','YouTube'],['4:5','Portrait Post'],['3:4','Portrait'],['4:3','Landscape'],['3:2','Photo'],['2:3','Tall Photo'],['21:9','Cinematic']];
 function buildSizes(){document.getElementById('sizeRow').innerHTML=SIZES.map(([r,label])=>
@@ -397,7 +406,10 @@ generate = async function(){
     const jobId = await api('/rest/v1/rpc/create_remix_job', {method:'POST', body:{
       p_template_id: current.id,
       p_subject_path: slotPaths[0], p_background_path: slotPaths[1], p_style_path: slotPaths[2],
-      p_user_prompt: document.getElementById('prompt').value.trim() || null,
+      p_user_prompt: ((document.getElementById('prompt').value.trim() ? document.getElementById('prompt').value.trim() + '\n' : '')
+        + (wearTemplateOutfit
+          ? 'OUTFIT: YES - dress the person in the exact same outfit, clothes, colours and accessories as the character in the reference template image. Everything matches the template; only the person/face comes from the subject photo.'
+          : 'OUTFIT: NO - keep the exact outfit and clothes the person is wearing in the subject photo. Do NOT copy the template outfit. Only remix the pose/reaction, background, lighting and visual style from the template.')),
       p_aspect_ratio: selectedSize,
       p_duration_seconds: current.type==='video' ? (document.getElementById('duration').value === '50' ? 10 : 5) : null
     }});
