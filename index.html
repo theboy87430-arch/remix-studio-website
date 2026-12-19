@@ -223,7 +223,7 @@ async function loadProfile(){
 async function loadFeed(){
   try{
     const data = await api('/rest/v1/media_items?select=*&status=eq.published&visibility=eq.public&order=created_at.desc&limit=60');
-    document.querySelector('.demo').textContent = '● PHASE 3 CONNECTED — real login, upload ও feed চালু';
+    document.querySelector('.demo').textContent = '● PHASE 4 — AI image remix চালু (fal.ai)';
     if(!data.length){ toast('Feed এখনো খালি — প্রথম template upload করো'); return; }
     const ids = [...new Set(data.map(x=>x.creator_id))];
     const profs = await api('/rest/v1/public_profiles?select=id,username&id=in.(' + ids.join(',') + ')');
@@ -338,10 +338,25 @@ generate = async function(){
     }});
     showTab('out');
     document.getElementById('progress').style.display = 'block';
-    document.getElementById('barFill').style.width = '15%';
-    document.getElementById('progressText').textContent = 'Queued ✓ Job: ' + jobId + ' — AI provider connect হলে rendering শুরু হবে';
-    toast('Remix job queue-তে গেছে, credit কেটেছে');
+    document.getElementById('barFill').style.width = '35%';
     await loadProfile();
+    if(current.type === 'video'){
+      document.getElementById('progressText').textContent = 'Queued ✓ Job: ' + jobId + ' — video generation Phase 5-এ চালু হবে';
+      toast('Video remix job queue-তে গেছে');
+    } else {
+      document.getElementById('progressText').textContent = 'AI rendering হচ্ছে… সাধারণত ১০-৩০ সেকেন্ড লাগে';
+      document.getElementById('barFill').style.width = '65%';
+      const result = await api('/functions/v1/remix-worker', {method:'POST', body:{job_id: jobId}});
+      if(!result || !result.output_url) throw new Error('AI output পাওয়া যায়নি — credit refund হয়েছে');
+      document.getElementById('previewArt').innerHTML =
+        '<img src="' + result.output_url + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" alt="AI remix output">';
+      document.getElementById('barFill').style.width = '100%';
+      document.getElementById('progressText').textContent = 'Completed ✓ তোমার AI remix তৈরি!';
+      document.getElementById('outBtns').style.display = 'flex';
+      document.querySelector('#outBtns .btn.lime').onclick = () => window.open(result.output_url, '_blank');
+      toast('AI remix তৈরি! 🎉');
+      await loadProfile();
+    }
   }catch(e){ toast('হয়নি: ' + e.message); }
   btn.disabled = false; btn.textContent = '🚀 Generate Remix';
 };
