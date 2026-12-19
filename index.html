@@ -336,7 +336,7 @@ async function uploadFile(bucket, path, file){
 async function doUpload(){
   const file = document.getElementById('upFile').files[0];
   const title = document.getElementById('upTitle').value.trim();
-  const category = document.getElementById('upCategory').value;
+  const category = document.getElementById('upCategory').value.trim() || 'Trending';
   const prompt = document.getElementById('upPrompt').value.trim();
   const visibility = document.getElementById('upVisibility').value;
   if(!file || !title || !prompt){ toast('File, title and default prompt are required'); return; }
@@ -424,8 +424,9 @@ document.body.insertAdjacentHTML('beforeend', `
 <p>Image (JPG/PNG/WEBP, up to 20MB) or Video (MP4/MOV, up to 100MB).</p>
 <input id="upFile" type="file" accept="image/*,video/mp4,video/quicktime">
 <input id="upTitle" placeholder="Title — e.g. 1985 Miami Neon Portrait">
-<select id="upCategory" style="width:100%;background:#121216;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin:8px 0">
-${CATS.filter(c=>c!=='Trending').map(c=>`<option>${c}</option>`).join('')}</select>
+<input id="upCategory" list="catSuggestions" placeholder="Category — type your own or pick a suggestion" autocomplete="off">
+<datalist id="catSuggestions">${[...CATS.filter(c=>c!=='Trending'),
+'Portrait','Fashion','Wedding','Birthday','Travel','Nature','City','Cyberpunk','Retro','Vintage','Anime','Cartoon','Realistic','Cinematic','Fantasy','Sci-Fi','Superhero','Gaming','Sports','Fitness','Food','Animal','Pet','Car','Motorcycle','Music','Dance','Comedy','Horror','Romantic','Business','Luxury','Streetwear','Traditional','Festival','Eid','Christmas','Halloween','Space','Ocean','Mountain','Beach','Night','Neon','Black and White','3D Render','Pixel Art','Watercolor','Oil Painting','Comic','Manga','K-Pop','Bollywood','Hollywood','Viral','Trending Now'].map(c=>`<option value="${c}">`).join('')}</datalist>
 <input id="upPrompt" placeholder="Default remix prompt — used when someone leaves the prompt empty">
 <select id="upVisibility" style="width:100%;background:#121216;border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;margin:8px 0">
 <option value="public">Public — eligible for credit rewards</option><option value="private">Private</option></select>
