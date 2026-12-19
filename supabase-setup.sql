@@ -437,3 +437,8 @@ grant select, update on public.profiles to authenticated;
 grant insert, update, delete on public.media_items to authenticated;
 grant select on public.media_likes, public.remix_jobs, public.credit_ledger to authenticated;
 grant update on public.platform_settings to authenticated;
+
+-- Worker (service_role) needs full table access; RLS bypass alone is not enough.
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;

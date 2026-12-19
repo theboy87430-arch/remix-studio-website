@@ -73,7 +73,7 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 <header class="top"><nav class="nav">
 <a class="logo" href="#"><span class="mark">R</span><span>REMIX STUDIO<small>AI IMAGE • VIDEO</small></span></a>
 <div class="tabs" id="modeTabs"><button class="on" data-mode="all">Explore All</button><button data-mode="image">Image Remix</button><button data-mode="video">Video Remix</button></div>
-<label class="search">⌕ <input id="search" placeholder='Search "80s Retro", "Cyberpunk", "Cinema"…'></label>
+<label class="search">⌕ <input id="search" type="search" name="remix-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='Search "80s Retro", "Cyberpunk", "Cinema"…'></label>
 <button class="btn" onclick="openUpload()">＋ Upload</button><button class="btn ghost" id="loginBtn" onclick="openAuth('Log In')">Log In</button>
 <button class="btn lime" id="signupBtn" onclick="openAuth('Sign Up Free')">Sign Up Free</button>
 <span class="credit" id="creditBadge" title="Credit wallet">⚡ — Credits</span>
@@ -113,9 +113,9 @@ textarea{width:100%;min-height:92px;resize:vertical;background:#121216;border:1p
 <div class="toggles" id="toggles"></div>
 <div class="opts" id="videoOpts"><label>Aspect Ratio<select id="ratio"><option>9:16 Vertical</option><option>16:9 Landscape</option><option>1:1 Square</option></select></label>
 <label>Duration<select id="duration" onchange="updateCost()"><option value="30">5 seconds</option><option value="50">10 seconds</option></select></label></div>
-<div class="actionBar"><div class="cost">Cost: <b id="cost">10 Credits</b><br>Balance: 150 ⚡ demo</div><button class="generate" id="generate" onclick="generate()">🚀 Generate Remix</button></div>
+<div class="actionBar"><div class="cost">Cost: <b id="cost">10 Credits</b><br>Balance: <span id="studioBalance">—</span> ⚡</div><button class="generate" id="generate" onclick="generate()">🚀 Generate Remix</button></div>
 <div class="progress" id="progress"><div class="bar"><i id="barFill"></i></div><p id="progressText">Queued…</p></div>
-<p style="color:var(--dim);font-size:12px;line-height:1.6">Phase 1-এ Generate শুধু demo progress দেখাবে — কোনো credit কাটবে না, real AI output পরের phase-এ AI provider connect হলে আসবে।</p>
+<p style="color:var(--dim);font-size:12px;line-height:1.6">Generate চাপলে 10 credits কাটবে; AI fail হলে credit auto refund হবে।</p>
 </div></div></div>
 
 <div class="modal" id="authModal"><div class="auth"><div style="display:flex;align-items:center"><h2 id="authTitle">Log In</h2><button class="x" onclick="closeModal('authModal')">×</button></div>
@@ -155,7 +155,7 @@ document.getElementById('empty').style.display=list.length?'none':'block'}
 function setMode(m,el){mode=m;document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
 document.querySelectorAll('.bottomNav button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');render()}
 document.querySelectorAll('#modeTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-document.getElementById('search').addEventListener('input',render);
+const _searchEl=document.getElementById('search');_searchEl.value='';_searchEl.addEventListener('input',render);window.addEventListener('pageshow',()=>{if(_searchEl.value.includes('@')){_searchEl.value='';render();}});
 const SLOTDEF=[['1. Subject / Character','Your photo — খালি রাখলে template-এর character-ই থাকবে।'],['2. Background','Optional — খালি রাখলে template-এর exact background থাকবে।'],['3. Style Reference','Optional — খালি রাখলে template-এর style, lighting ও film grain থাকবে।']];
 function buildSlots(){document.getElementById('slots').innerHTML=SLOTDEF.map((s,i)=>`<div class="slot"><div class="slotTop"><div><b>${s[0]}</b><p>${s[1]}</p></div>
 <label>＋ Gallery<input type="file" accept="image/*" onchange="slotFile(this,${i})"></label></div>
@@ -213,7 +213,7 @@ async function loadProfile(){
   const rows = await api('/rest/v1/profiles?select=*&id=eq.' + sessionUser.id);
   myProfile = rows && rows[0];
   if(myProfile){
-    badge.textContent = '⚡ ' + myProfile.credits_balance + ' Credits';
+    badge.textContent = '⚡ ' + myProfile.credits_balance + ' Credits'; const _sb=document.getElementById('studioBalance'); if(_sb) _sb.textContent=myProfile.credits_balance;
     document.getElementById('loginBtn').textContent = '@' + myProfile.username + (myProfile.role==='admin' ? ' 👑' : '');
   }
   const sbBtn = document.getElementById('signupBtn');
